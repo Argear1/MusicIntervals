@@ -18,7 +18,7 @@ const Music = (() => {
     return full ? long + ' ' + family : short + ' ' + id[1];
   }
   function pitch(step, alter) {
-    return 36 + Math.floor(step / 7) * 12 + naturals[step % 7] + alter;
+    return 36 + Math.floor(step / 7) * 12 + naturals[(step % 7 + 7) % 7] + alter;
   }
   // Prefer simple spellings, keeping rare alterations available.
   function spellings(id) {
@@ -43,12 +43,12 @@ const Music = (() => {
   const choose = list => list[Math.floor(Math.random()*list.length)];
   const defaultIds = ['m2','M2','m3','M3','P4','A4','d5','P5','m6','M6','m7','M7','P8'];
   function defaults() {
-    return { mode:'both', direction:'up', ids:[...defaultIds], low:36, high:96 };
+    return { kind:'single', patterns:[], mode:'both', direction:'up', ids:[...defaultIds], low:36, high:96 };
   }
   function validPair(pair, settings) {
     return pair.low.key>=settings.low && pair.high.key<=settings.high;
   }
-  function generate(settings, previous = null) {
+  function pairQuestion(settings, previous) {
     const id = choose(settings.ids);
     let options = bank[id].filter(p => validPair(p, settings));
     if (previous) {
@@ -62,23 +62,73 @@ const Music = (() => {
     if(!options.length) throw new RangeError('Нет доступных нот в выбранном диапазоне');
     let fraction = Math.random() * options.reduce((total,p)=>total+p.weight,0);
     const pair = options.find(p => (fraction -= p.weight) < 0) || options[options.length-1];
+    return {id,notes:[pair.low,pair.high]};
+  }
+
+  const span = pattern => pattern.reduce((sum,id)=>sum+semitones[id],0);
+  const validPattern = p => Array.isArray(p) && p.length>=2 && p.length<=4 && p.every(id=>ids.includes(id));
+  // Build upwards from the bass. Preserve both the diatonic interval and the
+  // sounding distance, including augmented unisons and diminished seconds.
+  function build(pattern, root) {
+    const offsets=[{step:0,key:root}];
+    for(const id of pattern) {
+      const prev=offsets.at(-1);
+      offsets.push({step:prev.step+Number(id[1])-1, key:prev.key+semitones[id]});
+    }
+    let best, cost=Infinity;
+    const approx=Math.round((root-36)*7/12);
+    for(let start=Math.max(-3,approx-4);start<=approx+4;start++) {
+      if(start+offsets.at(-1).step>38) continue;
+      const notes=offsets.map(({step,key})=>({step:start+step,key,alter:key-pitch(start+step,0)}));
+      const changes=notes.map(n=>Math.abs(n.alter));
+      const mixed=notes.some(n=>n.alter<0) && notes.some(n=>n.alter>0);
+      const penalty=100*Math.max(...changes)+changes.reduce((sum,a)=>sum+a*a,0)+.7*changes[0]+(mixed?1:0);
+      if(penalty<cost) { best=notes; cost=penalty; }
+    }
+    return best;
+  }
+  function patternQuestion(settings, previous) {
+    const width=settings.high-settings.low;
+    const valid=settings.patterns.filter(p=>validPattern(p) && span(p)<=width);
+    if(!valid.length) throw new RangeError('Схема выходит за пределы клавиатуры');
+    const repeats=p=>previous?.pattern?.join()===p.join();
+    // A pattern whose span fills the keyboard has only one possible root.
+    const options=valid.filter(p=>!(repeats(p) && span(p)===width));
+    const pattern=choose(options.length?options:valid);
+    const roots=Array.from({length:width-span(pattern)+1},(_,i)=>settings.low+i);
+    if(repeats(pattern) && roots.length>1 && roots.includes(previous.low.key))
+      roots.splice(previous.low.key-settings.low,1);
+    return {pattern,notes:build(pattern,choose(roots))};
+  }
+  function generate(settings, previous=null) {
+    const task=settings.kind==='patterns' ? patternQuestion(settings,previous) : pairQuestion(settings,previous);
     const mode = settings.mode === 'both' ? choose(['harmonic','melodic']) : settings.mode;
     const desc = mode === 'melodic' && (settings.direction === 'both'
       ? Math.random()<.5 : settings.direction==='down');
-    const note = pitch => ({...pitch, duration:choose([1,2,4])});
-    return {id, mode, desc, low:note(pair.low), high:note(pair.high)};
+    const duration=()=>choose([1,2,4]);
+    const shared=task.pattern && mode==='harmonic' ? duration() : null;
+    const notes=task.notes.map(n=>({...n,duration:shared || duration()}));
+    return {...task,notes,mode,desc,low:notes[0],high:notes.at(-1)};
   }
-  function ordered(q) { return q.desc ? [q.high, q.low] : [q.low, q.high]; }
+  function ordered(q) {
+    const notes=q.notes || [q.low,q.high];
+    return q.desc ? [...notes].reverse() : notes;
+  }
   function allowed(q, s) {
-    return s.ids.includes(q.id) && validPair(q,s) && (s.mode==='both'||s.mode===q.mode) &&
+    const enabled=s.kind==='patterns'
+      ? q.pattern && s.patterns.some(p=>p.join()===q.pattern.join())
+      : !q.pattern && s.ids.includes(q.id);
+    return !!enabled && validPair(q,s) && (s.mode==='both'||s.mode===q.mode) &&
       (q.mode==='harmonic'||s.direction==='both'||q.desc===(s.direction==='down'));
   }
   class Answer {
     constructor(question) {
-      this.notes = [...new Set([question.low.key, question.high.key])];
+      this.sequential=!!question.pattern;
+      this.notes=[...new Set(ordered(question).map(n=>n.key))];
       this.matches = [];
     }
     press(key) {
+      if(this.sequential && this.notes[this.matches.length]!==key) return 'miss';
       const i = this.notes.findIndex((expected,i) => expected===key && !this.matches.includes(i));
       if (i<0) return 'miss';
       this.matches.push(i);
@@ -140,6 +190,6 @@ const Music = (() => {
       }
     }
   }
-  return {ids, families, semitones, label, bank, defaults, generate, ordered, allowed, pitch, Answer, MidiReader, Inputs};
+  return {ids, families, semitones, label, bank, defaults, span, validPattern, build, generate, ordered, allowed, pitch, Answer, MidiReader, Inputs};
 })();
 if (typeof module!=='undefined') module.exports = Music;
