@@ -165,7 +165,7 @@
   }
   window.addEventListener('resize',()=>{if(question)renderScore()});
   function nextQuestion() {
-    stopPreview();question=Music.generate(settings,question);
+    stopPreview();question=Score.place(Music.generate(settings,question));
     answer=new Music.Answer(question);
     paintKeyboard();renderScore();message();
   }
@@ -182,6 +182,8 @@
     if(!msg && answer.matches.length) {
       msg='Первая нота верна. Сыграйте вторую';kind='hit';
     }
+    if(!msg && question.layout.octave)
+      msg=one?'8va · Нажмите одну клавишу на октаву выше записи':'8va · Сыграйте обе ноты на октаву выше записи';
     if(!msg && one) msg='Обе ноты звучат одинаково. Нажмите одну клавишу';
     if(!msg && ['denied','missing','unsupported','insecure','error'].includes(midiStatus))
       msg=states[midiStatus][2];

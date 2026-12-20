@@ -45,7 +45,7 @@ main{display:flex;flex-direction:column;justify-content:center;align-items:cente
 #next{border:1px solid #dedfe8;color:#494b60}
 #next .icon{width:18px;height:18px;stroke-width:2}
 #score{display:flex;align-items:center;justify-content:center;height:clamp(265px,42vh,436px);margin:0 auto 1.2vh;color:#191925}
-#score svg{display:block;width:min(78%,780px);height:86%;overflow:visible}
+#score svg{display:block;width:min(82%,850px);height:97%;overflow:visible}
 #score .notation{transition:color .12s}
 #score.won .notation{color:#21986a}
 .hint{min-height:26px;margin:clamp(20px,3.4vh,32px) 20px 0;gap:10px;justify-content:center;font-size:.95rem;letter-spacing:-.005em;color:#686b81;font-weight:580;text-align:center}
