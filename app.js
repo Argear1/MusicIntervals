@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const {t}=I18n;
   const $ = id=>document.getElementById(id);
   const drawer=$('drawer'), prefs=$('prefs'), connection=$('connection'), piano=$('piano');
   const storageKey='piano.intervals.v1';
@@ -59,7 +60,7 @@
         osc.start(t);osc.stop(finish);voice.oscs.push(osc);
       }
       voice.oscs[0].onended=()=>{voices.delete(voice);master.disconnect()};
-    }catch{message('Звук недоступен в этом браузере','warn')}
+    }catch{message(t('audioError'),'warn')}
   }
   function stopPreview() {
     clearTimeout(tempoTimer);
@@ -173,11 +174,14 @@
   }
   function renderScore() {
     Score.render($('score'),question,mobile.matches);
-    $('score').setAttribute('aria-label',question.pattern?'Интервальная схема на нотных станах':'Интервал на нотных станах');
+    scoreLabels();
+    followRange();
+  }
+  function scoreLabels() {
+    $('score').setAttribute('aria-label',question.pattern?t('scorePattern'):t('scoreInterval'));
     const chord=question.mode==='harmonic';
     $('mode-icon').setAttribute('href',chord?'#chord':'#tune');
-    $('mode-name').textContent=chord?'Гармонический':'Мелодический';
-    followRange();
+    $('mode-name').textContent=chord?t('harmonic'):t('melodic');
   }
   window.addEventListener('resize',()=>{if(question)renderScore()});
   function nextQuestion() {
@@ -197,26 +201,23 @@
     const one=answer.notes.length===1;
     if(!msg && question.pattern) {
       const count=answer.matches.length;
-      const order=question.mode==='harmonic'?'снизу вверх':'слева направо';
-      const octave=question.layout.octave?' · 8va в скрипичном ключе':'';
+      const order=t(question.mode==='harmonic'?'bottomUp':'leftRight');
+      const octave=question.layout.octave?' · '+t('trebleOctave'):'';
       const coincident=answer.notes.length<question.notes.length;
-      if(one) msg='Все ноты звучат одинаково. Нажмите одну клавишу'+octave;
+      if(one) msg=t('sameKey')+octave;
       else if(count) {
-        msg='Сыграно '+count+' из '+answer.notes.length+' · '+order+octave;kind='hit';
-      } else {
-        msg='Играйте по одной ноте '+order+octave;
-        if(coincident)msg='Играйте '+order+' · Совпадающие клавиши нажмите один раз'+octave;
-      }
+        msg=t('played',count,answer.notes.length)+' · '+order+octave;kind='hit';
+      } else msg=t(coincident?'overlap':'order',order)+octave;
     }
     if(!msg && answer.matches.length) {
-      msg='Первая нота верна. Сыграйте вторую';kind='hit';
+      msg=t('first');kind='hit';
     }
     if(!msg && question.layout.octave)
-      msg=one?'8va · Нажмите одну клавишу на октаву выше записи':'8va · Сыграйте обе ноты на октаву выше записи';
-    if(!msg && one) msg='Обе ноты звучат одинаково. Нажмите одну клавишу';
+      msg=one?t('octaveOne'):t('octaveBoth');
+    if(!msg && one) msg=t('unison');
     if(!msg && ['denied','missing','unsupported','insecure','error'].includes(midiStatus))
-      msg=states[midiStatus][2];
-    if(!msg) msg=midiStatus==='ready'?'Сыграйте обе ноты в любом порядке':'Сыграйте обе ноты на экране или подключите MIDI-клавиатуру';
+      msg=I18n.midi(midiStatus)[2];
+    if(!msg) msg=midiStatus==='ready'?t('either'):t('play');
     $('hint').textContent=msg;
     $('hint-icon').setAttribute('href',kind==='hit'?'#check':kind==='warn'?'#x':'#keyboard');
     $('hint').parentElement.className='hint '+kind;
@@ -229,7 +230,7 @@
   function press(key,physical=false){
     if(paused() || document.hidden)return;
     if(key<settings.low || key>settings.high) {
-      if(physical)message('Эта клавиша вне выбранного диапазона','warn');
+      if(physical)message(t('outside'),'warn');
       return;
     }
     const el=keys.get(key);
@@ -246,11 +247,11 @@
       const played=answer.notes;
       nextQuestion();
       played.forEach(k=>highlight(keys.get(k),'success',420));
-      message(question.pattern?'Верно! Сыграйте следующую схему':'Верно! Сыграйте следующий интервал','hit',950);
+      message(question.pattern?t('nextPattern'):t('nextInterval'),'hit',950);
     }else{
       highlight(el,'wrong',350);
-      const retry=question.pattern?'Попробуйте ещё раз · Сыграно '+answer.matches.length+' из '+answer.notes.length:
-        answer.matches.length?'Первая нота верна. Попробуйте ещё раз':'Попробуйте ещё раз';
+      const retry=question.pattern?t('tryAgain')+' · '+t('played',answer.matches.length,answer.notes.length):
+        t(answer.matches.length?'firstRetry':'tryAgain');
       message(retry,'warn',950);
     }
   }
@@ -258,17 +259,20 @@
     if(!reader.has(key)&&!pointerOn(key))keys.get(key)?.classList.remove('pressed');
   }
 
-  function setupPreferences() {
+  function setupIntervals() {
     const grid=$('matrix');
-    for(const [i,family] of Music.families.entries()) {
+    grid.replaceChildren();
+    for(const [i,family] of I18n.families().entries()) {
       const row=i+1;
       grid.insertAdjacentHTML('beforeend','<span class="family" style="grid-area:'+row+'/1">'+family+'</span>');
       for(const id of Music.ids.filter(id=>Number(id[1])===row)) {
         const col={d:2,m:3,M:4,P:4,A:5}[id[0]];
-        const name=Music.label(id,true);
-        grid.insertAdjacentHTML('beforeend',`<label class="choice" style="grid-area:${row}/${col}" title="${name}"><input type="checkbox" name="interval" value="${id}" aria-label="${name}"><span>${Music.label(id)}</span></label>`);
+        const name=I18n.label(id,true);
+        grid.insertAdjacentHTML('beforeend',`<label class="choice" style="grid-area:${row}/${col}" title="${name}"><input type="checkbox" name="interval" value="${id}" aria-label="${name}"><span>${I18n.label(id)}</span></label>`);
       }
     }
+  }
+  function setupRange() {
     for(let i=2;i<=7;i++) {
       if(i<=5) prefs.elements.low.add(new Option('C'+i,12*(i+1)));
       if(i>=4) prefs.elements.high.add(new Option('C'+i,12*(i+1)));
@@ -284,11 +288,11 @@
       cell.innerHTML='<select></select><svg class="icon" aria-hidden="true"><use href="#chev"/></svg>';
       const select=cell.firstElementChild;
       select.add(new Option('＋',''));
-      Music.families.forEach((family,j)=>{
+      I18n.families().forEach((family,j)=>{
         const group=document.createElement('optgroup');
         group.label=family;
         for(const id of Music.ids.filter(id=>Number(id[1])===j+1))
-          group.appendChild(new Option(Music.label(id).replace(' ',''),id));
+          group.appendChild(new Option(I18n.label(id).replace(' ',''),id));
         select.appendChild(group);
       });
       select.value=pattern[i]||'';
@@ -316,13 +320,13 @@
       [...row.querySelectorAll('select')].forEach((cell,i)=>{
         if(locked)cell.value='';
         cell.disabled=locked;
-        cell.setAttribute('aria-label','Схема '+(index+1)+', интервал '+(i+1));
-        cell.title=cell.value?Music.label(cell.value,true):locked?'Заполните ячейку слева':'Выберите интервал';
+        cell.setAttribute('aria-label',t('cell',index+1,i+1));
+        cell.title=cell.value?I18n.label(cell.value,true):locked?t('fillLeft'):t('pickInterval');
         cell.parentElement.classList.toggle('empty',!cell.value);
         locked=!cell.value;
       });
       const remove=row.querySelector('button');
-      remove.title=rows.children.length===1?'Очистить схему':'Удалить схему '+(index+1);
+      remove.title=rows.children.length===1?t('clearPattern'):t('removePattern',index+1);
       remove.setAttribute('aria-label',remove.title);
       remove.disabled=rows.children.length===1 && !readRow(row).length;
     });
@@ -372,17 +376,17 @@
     for(const button of $('examples').querySelectorAll('button'))
       button.disabled=s.patterns.some(p=>p.join(' ')===button.dataset.steps) ||
         (incomplete>=0 && s.patterns[incomplete].length===1);
-    const warning=wide>=0?'Схема '+(wide+1)+' не помещается. Расширьте диапазон или сократите схему.':
-      duplicate>=0?'Схема '+(duplicate+1)+' уже есть. Измените или удалите повтор.':
-      incomplete>=0 && s.patterns[incomplete].length?'Выберите ещё один интервал для схемы '+(incomplete+1)+'.':'';
-    $('pattern-info').textContent=warning || 'Схема и начальная нота выбираются случайно.';
+    const warning=wide>=0?t('tooWide',wide+1):
+      duplicate>=0?t('duplicate',duplicate+1):
+      incomplete>=0 && s.patterns[incomplete].length?t('incomplete',incomplete+1):'';
+    $('pattern-info').textContent=warning || t('random');
     $('pattern-info').classList.toggle('error',wide>=0 || duplicate>=0);
     $('directions').disabled=s.mode==='harmonic';
-    $('count').textContent=s.ids.length+' из '+Music.ids.length;
+    $('count').textContent=t('count',s.ids.length,Music.ids.length);
     $('apply').disabled=patterns ? incomplete>=0 || !!warning : !s.ids.length;
     $('type-info').classList.toggle('error',!s.ids.length);
-    $('type-info').textContent=!s.ids.length?'Выберите хотя бы один интервал.':
-      s.ids.includes('d2')?'Для уменьшённой секунды достаточно одного нажатия.':'';
+    $('type-info').textContent=!s.ids.length?t('minInterval'):
+      s.ids.includes('d2')?t('diminished'):'';
   }
   function openPanel(element){
     stopPreview();restKeys();element.showModal();
@@ -425,39 +429,29 @@
     try{
       if(document.fullscreenElement)await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
-    }catch{message('Браузер не разрешил полноэкранный режим','warn')}
+    }catch{message(t('fullError'),'warn')}
   };
-  document.addEventListener('fullscreenchange',()=>{
+  document.addEventListener('fullscreenchange',syncFullscreen);
+  function syncFullscreen(){
     const active=!!document.fullscreenElement;
-    full.title=active?'Выйти из полноэкранного режима':'На весь экран';
+    full.title=active?t('exitFull'):t('enterFull');
     full.setAttribute('aria-label',full.title);
     full.querySelector('use').setAttribute('href',active?'#collapse':'#expand');
-  });
+  }
 
   // Web MIDI is optional. Only note events are consumed, never System Exclusive.
-  const states={
-    idle:['Подключение MIDI','Подключите инструмент и разрешите браузеру доступ к MIDI.'],
-    waiting:['Ожидание разрешения','Разрешите сайту доступ к MIDI-устройствам в окне браузера.'],
-    pending:['Ожидание разрешения','Разрешите сайту доступ к MIDI в браузере. Если окно запроса не появилось, откройте тренажёр в отдельной вкладке Chrome или Edge и проверьте разрешения сайта.'],
-    missing:['Устройство не найдено','Подключите MIDI-клавиатуру к компьютеру и включите её. Тренажёр подключится автоматически. Если устройство не появилось, повторите поиск.','Играйте на экране или подключите MIDI-клавиатуру'],
-    denied:['Нет доступа к MIDI','Разрешите доступ к MIDI в настройках сайта в браузере. Если тренажёр открыт внутри другого приложения, откройте его в отдельной вкладке Chrome или Edge. Затем повторите подключение.','Играйте на экране или разрешите доступ к MIDI в браузере'],
-    unsupported:['Браузер не поддерживает MIDI','Откройте тренажёр в настольной версии Chrome или Edge и разрешите доступ к MIDI. На этом устройстве можно играть на экране.','В этом браузере MIDI недоступен. Играйте на экране'],
-    insecure:['Нужно защищённое соединение','Откройте сайт через HTTPS или localhost, чтобы подключить инструмент.','Для MIDI нужен HTTPS. Можно играть на экране'],
-    error:['Подключение не удалось','Проверьте кабель и питание инструмента. Закройте другие программы, использующие клавиатуру, и попробуйте снова.','Проверьте MIDI-подключение или играйте на экране'],
-    ready:['Клавиатура подключена','Можно сочетать игру на инструменте с нажатиями на экранные клавиши. Для клавиатуры короче пяти октав укажите диапазон в настройках.']
-  };
   function setStatus(s){
     midiStatus=s;
-    const info=states[s];
+    const info=I18n.midi(s);
     $('connect').dataset.midi=s;
-    $('midi-label').textContent=s==='ready'?'MIDI подключён':'Подключить MIDI';
+    $('midi-label').textContent=s==='ready'?t('connected'):t('connect');
     $('connect').title=info[0];
     $('connect').setAttribute('aria-label',$('midi-label').textContent+'. '+info[0]);
     $('device-state').textContent=s==='ready'?ports.names().join(', '):info[0];
     $('instructions').textContent=info[1];
     $('retry').disabled=s==='waiting';
-    $('retry').textContent=s==='ready'||s==='unsupported'||s==='insecure'?'Понятно':
-      s==='waiting'?'Ожидание доступа…':s==='pending'?'Играть на экране':s==='missing'?'Повторить поиск':'Подключить MIDI';
+    $('retry').textContent=s==='ready'||s==='unsupported'||s==='insecure'?t('ok'):
+      s==='waiting'?t('wait'):s==='pending'?t('screen'):s==='missing'?t('rescan'):t('connect');
     if(question)refreshHint();
   }
   function syncDevices(){
@@ -485,5 +479,28 @@
     if(['ready','unsupported','insecure','pending'].includes(midiStatus))connection.close();
     else requestMidi();
   };
-  setupPreferences();makeKeys();nextQuestion();requestMidi();
+  // Swapping labels never regenerates the score, piano, answer or MIDI ports.
+  function setLanguage(next) {
+    I18n.apply(next);
+    setupIntervals();
+    rows.replaceChildren();
+    syncFullscreen();
+    if(question) {
+      scoreLabels();
+      clearTimeout(flashTimer);
+      prompt=null;
+    }
+    setStatus(midiStatus);
+  }
+  for(const button of document.querySelectorAll('[data-language]'))
+    button.onclick=()=>setLanguage(button.dataset.language);
+  const compact=matchMedia('(max-width:700px) and (orientation:portrait), (max-width:525px)');
+  function placeSupport() {
+    const link=$('support');
+    if(compact.matches) document.querySelector('main').append(link);
+    else document.querySelector('.languages').before(link);
+  }
+  compact.addEventListener('change',placeSupport);
+  placeSupport();
+  setLanguage();setupRange();makeKeys();nextQuestion();requestMidi();
 })();

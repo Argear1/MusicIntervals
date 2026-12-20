@@ -8,10 +8,11 @@
   <meta name="description" content="Читайте интервалы и аккорды в скрипичном и басовом ключах и играйте их на MIDI-клавиатуре.">
   <link rel="icon" href="logo.svg">
   <link rel="preload" href="bravura.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="music.js?v=3"></script>
-  <script defer src="score.js?v=3"></script>
-  <script defer src="app.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script defer src="music.js?v=4"></script>
+  <script defer src="score.js?v=4"></script>
+  <script defer src="i18n.js?v=4"></script>
+  <script defer src="app.js?v=4"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -31,29 +32,37 @@
   </svg>
   <header class="top">
     <div class="top-inner">
-      <h1><img src="logo.svg" width="42" height="42" alt="">Интервалы</h1>
-      <nav aria-label="Управление">
-        <button id="connect" class="midi-status" aria-haspopup="dialog">
-          <i class="dot"></i><span id="midi-label">Подключить MIDI</span><svg class="icon"><use href="#chev"/></svg>
-        </button>
+      <h1><img src="logo.svg" width="42" height="42" alt=""><span data-text="intervals">Интервалы</span></h1>
+      <nav data-aria="controls" aria-label="Управление">
+        <a id="support" href="https://github.com/Argear1/MusicIntervals" target="_blank" rel="noopener noreferrer" data-tip="supportTitle" data-aria="support">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.8 15 9l6.9.9-5 4.8 1.2 6.8-6.1-3.3-6.1 3.3 1.2-6.8-5-4.8L9 9Z"/></svg>
+          <span data-text="support">Поддержать на GitHub</span><span class="short-support" aria-hidden="true">GitHub</span>
+        </a>
+        <div class="languages" role="group" data-aria="language">
+          <button type="button" lang="ru" title="Русский" aria-label="Русский" data-language="ru" aria-pressed="true">RU</button>
+          <button type="button" lang="en" title="English" aria-label="English" data-language="en" aria-pressed="false">EN</button>
+        </div>
         <span class="divider"></span>
+        <button id="connect" class="midi-status" aria-haspopup="dialog">
+          <i class="dot"></i><span id="midi-label" data-text="connect">Подключить MIDI</span><svg class="icon"><use href="#chev"/></svg>
+        </button>
         <button class="tool" id="fullscreen" title="На весь экран" aria-label="На весь экран"><svg class="icon"><use href="#expand"/></svg></button>
-        <button class="tool" id="settings" title="Настройки" aria-label="Настройки" aria-haspopup="dialog"><svg class="icon"><use href="#gear"/></svg></button>
+        <button class="tool" id="settings" data-tip="settings" title="Настройки" data-aria="settings" aria-label="Настройки" aria-haspopup="dialog"><svg class="icon"><use href="#gear"/></svg></button>
       </nav>
     </div>
   </header>
   <main>
-    <section class="trainer" aria-label="Тренажёр интервалов">
+    <section class="trainer" data-aria="trainer" aria-label="Тренажёр интервалов">
       <div class="actions">
-        <div class="mode"><svg class="icon"><use id="mode-icon" href="#tune"/></svg><span id="mode-name">Мелодический</span></div>
+        <div class="mode"><svg class="icon"><use id="mode-icon" href="#tune"/></svg><span id="mode-name" data-text="melodic">Мелодический</span></div>
         <div class="buttons">
-          <button id="hear" aria-label="Прослушать" title="Прослушать задание"><svg class="icon"><use href="#listen"/></svg><span>Прослушать</span></button>
-          <button id="next" aria-label="Пропустить" title="Пропустить задание"><span>Пропустить</span><svg class="icon"><use href="#skip"/></svg></button>
+          <button id="hear" data-aria="listen" aria-label="Прослушать" data-tip="playExercise" title="Прослушать задание"><svg class="icon"><use href="#listen"/></svg><span data-text="listen">Прослушать</span></button>
+          <button id="next" data-aria="skip" aria-label="Пропустить" data-tip="skipExercise" title="Пропустить задание"><span data-text="skip">Пропустить</span><svg class="icon"><use href="#skip"/></svg></button>
         </div>
       </div>
-      <div id="score" role="img" aria-label="Интервал в скрипичном и басовом ключах"></div>
+      <div id="score" role="img" data-aria="scoreInterval" aria-label="Интервал в скрипичном и басовом ключах"></div>
       <div class="instrument">
-        <div class="piano" id="piano" role="group" aria-label="Фортепианная клавиатура C2–C7"></div>
+        <div class="piano" id="piano" role="group" data-aria="keyboard" aria-label="Фортепианная клавиатура C2–C7"></div>
       </div>
     </section>
     <div class="hint" role="status" aria-live="polite">
@@ -63,26 +72,26 @@
   <dialog id="drawer" aria-labelledby="prefs-heading">
     <form id="prefs">
       <div class="panel-top">
-        <h2 id="prefs-heading">Настройки</h2>
-        <button type="button" class="tool" id="close" aria-label="Закрыть настройки"><svg class="icon"><use href="#x"/></svg></button>
+        <h2 id="prefs-heading" data-text="settings">Настройки</h2>
+        <button type="button" class="tool" id="close" data-aria="closeSettings" aria-label="Закрыть настройки"><svg class="icon"><use href="#x"/></svg></button>
       </div>
       <div class="panel-body">
-        <fieldset><legend>Задания</legend>
+        <fieldset><legend data-text="exercises">Задания</legend>
           <div class="segments" id="kind-group">
-            <label><input type="radio" name="kind" value="single"><span>Интервалы</span></label>
-            <label><input type="radio" name="kind" value="patterns"><span>Схемы</span></label>
+            <label><input type="radio" name="kind" value="single"><span data-text="intervals">Интервалы</span></label>
+            <label><input type="radio" name="kind" value="patterns"><span data-text="patterns">Схемы</span></label>
           </div>
         </fieldset>
         <fieldset id="patterns" hidden>
-          <legend>Интервальные схемы</legend>
-          <p>Выберите от 2 до 4 интервалов слева направо. Каждый отсчитывается от предыдущей ноты.</p>
+          <legend data-text="patternTitle">Интервальные схемы</legend>
+          <p data-text="patternHelp">Выберите от 2 до 4 интервалов слева направо. Каждый отсчитывается от предыдущей ноты.</p>
           <div id="rows"></div>
           <div class="group-actions">
-            <button type="button" id="add-pattern">＋ Добавить схему</button>
+            <button type="button" id="add-pattern" data-text="addPattern">＋ Добавить схему</button>
           </div>
           <p id="pattern-info" role="status"></p>
           <div id="examples">
-            <span>Готовые схемы</span>
+            <span data-text="presets">Готовые схемы</span>
             <div>
               <button type="button" data-steps="M3 m3">б.3 + м.3</button>
               <button type="button" data-steps="P4 m3">ч.4 + м.3</button>
@@ -90,52 +99,52 @@
             </div>
           </div>
         </fieldset>
-        <fieldset><legend>Отображение</legend>
+        <fieldset><legend data-text="display">Отображение</legend>
           <div class="segments" id="mode-group">
-            <label><input type="radio" name="mode" value="harmonic"><span>Гармонический</span></label>
-            <label><input type="radio" name="mode" value="melodic"><span>Мелодический</span></label>
-            <label><input type="radio" name="mode" value="both"><span>Оба</span></label>
+            <label><input type="radio" name="mode" value="harmonic"><span data-text="harmonic">Гармонический</span></label>
+            <label><input type="radio" name="mode" value="melodic"><span data-text="melodic">Мелодический</span></label>
+            <label><input type="radio" name="mode" value="both"><span data-text="both">Оба</span></label>
           </div>
         </fieldset>
-        <fieldset id="directions"><legend>Направление</legend>
+        <fieldset id="directions"><legend data-text="direction">Направление</legend>
           <div class="segments">
-            <label><input type="radio" name="direction" value="up"><span>Восходящее</span></label>
-            <label><input type="radio" name="direction" value="down"><span>Нисходящее</span></label>
-            <label><input type="radio" name="direction" value="both"><span>Оба</span></label>
+            <label><input type="radio" name="direction" value="up"><span data-text="up">Восходящее</span></label>
+            <label><input type="radio" name="direction" value="down"><span data-text="down">Нисходящее</span></label>
+            <label><input type="radio" name="direction" value="both"><span data-text="both">Оба</span></label>
           </div>
-          <p>Только для мелодического режима.</p>
+          <p data-text="melodicOnly">Только для мелодического режима.</p>
         </fieldset>
         <fieldset class="types" id="types">
-          <legend>Интервалы <span id="count"></span></legend>
+          <legend><span data-text="intervals">Интервалы</span> <span id="count"></span></legend>
           <div class="group-actions">
-            <button type="button" id="all">Выбрать все</button><button type="button" id="none">Снять все</button>
+            <button type="button" id="all" data-text="all">Выбрать все</button><button type="button" id="none" data-text="none">Снять все</button>
           </div>
           <div id="matrix"></div>
           <p id="type-info" role="status"></p>
         </fieldset>
         <fieldset id="range">
-          <legend>Диапазон клавиатуры</legend>
+          <legend data-text="range">Диапазон клавиатуры</legend>
           <div class="range-row">
-            <label>От <span class="choose"><select name="low" aria-label="Нижняя нота"></select><svg class="icon"><use href="#chev"/></svg></span></label>
-            <label>до <span class="choose"><select name="high" aria-label="Верхняя нота"></select><svg class="icon"><use href="#chev"/></svg></span></label>
+            <label><span data-text="from">От</span> <span class="choose"><select name="low" data-aria="low" aria-label="Нижняя нота"></select><svg class="icon"><use href="#chev"/></svg></span></label>
+            <label><span data-text="to">до</span> <span class="choose"><select name="high" data-aria="high" aria-label="Верхняя нота"></select><svg class="icon"><use href="#chev"/></svg></span></label>
           </div>
-          <p>Выберите не меньше двух октав.</p>
+          <p data-text="rangeHelp">Выберите не меньше двух октав.</p>
         </fieldset>
       </div>
       <div class="panel-foot">
-        <button type="button" id="reset">Сбросить</button>
-        <button type="submit" class="primary" id="apply">Готово</button>
+        <button type="button" id="reset" data-text="reset">Сбросить</button>
+        <button type="submit" class="primary" id="apply" data-text="done">Готово</button>
       </div>
     </form>
   </dialog>
   <dialog id="connection" aria-labelledby="connection-title">
-    <div class="panel-top"><h2 id="connection-title">MIDI-клавиатура</h2><button class="tool" id="dismiss" aria-label="Закрыть"><svg class="icon"><use href="#x"/></svg></button></div>
+    <div class="panel-top"><h2 id="connection-title" data-text="midiHeading">MIDI-клавиатура</h2><button class="tool" id="dismiss" data-aria="close" aria-label="Закрыть"><svg class="icon"><use href="#x"/></svg></button></div>
     <div class="connection-content">
       <div class="device"><svg class="icon"><use href="#midi"/></svg><strong id="device-state"></strong></div>
       <p id="instructions"></p>
-      <button id="retry" class="primary">Подключить MIDI</button>
+      <button id="retry" class="primary" data-text="connect">Подключить MIDI</button>
     </div>
   </dialog>
-  <noscript>Для работы тренажёра включите JavaScript в браузере.</noscript>
+  <noscript>Для работы тренажёра включите JavaScript в браузере. Enable JavaScript in your browser to use the trainer.</noscript>
 </body>
 </html>

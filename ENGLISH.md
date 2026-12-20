@@ -1,4 +1,4 @@
-[![MusicIntervals — open the piano trainer](./music-intervals.png)](https://argear1.github.io/MusicIntervals/)
+[![MusicIntervals — open the piano trainer](./music-intervals.png)](https://argear1.github.io/MusicIntervals/?lang=en)
 
 <p align="center">
   <strong>Practice sight-reading intervals and chords at the piano.</strong><br>
@@ -6,18 +6,18 @@
 </p>
 
 <p align="center">
-  <a href="https://argear1.github.io/MusicIntervals/"><strong>▶ Start practicing</strong></a>
+  <a href="https://argear1.github.io/MusicIntervals/?lang=en"><strong>▶ Start practicing</strong></a>
   &nbsp;·&nbsp;
   <a href="./README.md">По-русски</a>
 </p>
 
-The app is in Russian. This guide pairs the labels you’ll see on screen with their English meanings.
+Switch between **EN** and **RU** at any time. The trainer remembers your choice and keeps the current exercise and the notes you’ve already played.
 
 ## Can you find the fifth key?
 
 The bass note is E. The four purple keys show the notes already played correctly. What comes next?
 
-[![The grand staff shows a five-note chord. The piano highlights E3, E4, G♯4 and B4.](./practice.jpg)](https://argear1.github.io/MusicIntervals/)
+[![The grand staff shows a five-note chord. The piano highlights E3, E4, G♯4 and B4.](./practice-en.jpg)](https://argear1.github.io/MusicIntervals/?lang=en)
 
 <details>
 <summary><strong>Reveal the answer and the chord formula</strong></summary>
@@ -26,61 +26,52 @@ The bass note is E. The four purple keys show the notes already played correctly
 
 Start on **E3**. Go up an octave to **E4**, a major third to **G♯4**, a minor third to **B4**, then another major third to **D♯5**. That gives you an E major seventh chord with the bass doubled an octave below.
 
-To play the same shape from different starting notes, open **Настройки → Схемы** and choose the preset `ч.8 + б.3 + м.3 + б.3`.
+To play the same shape from different starting notes, open **Settings → Patterns** and choose the preset `P8 + M3 + m3 + M3`.
 
 </details>
 
 ## Try a round of thirds
 
-1. [Open MusicIntervals](https://argear1.github.io/MusicIntervals/) and click the gear in the upper right for **Настройки** (Settings).
-2. In **Интервалы** (Intervals), click **Снять все** (Clear all). Select `м.3` and `б.3` for minor and major thirds. Set the range to **C3–C5** and click **Готово** (Done).
+1. [Open MusicIntervals](https://argear1.github.io/MusicIntervals/?lang=en) and click the gear in the upper right for **Settings**.
+2. In **Intervals**, click **Clear all**. Select `m3` and `M3` for minor and major thirds. Set the range to **C3–C5** and click **Done**.
 3. Read the notes and play the two keys in either order. The first correct key stays highlighted even if you release it or miss the next note.
-4. Click **Прослушать** (Listen) to hear the example or **Пропустить** (Skip) for a new one. Completing the answer advances automatically.
+4. Click **Listen** to hear the example or **Skip** for a new one. Completing the answer advances automatically.
 
 The full keyboard spans **61 keys from C2 to C7**. The app offers **26 interval types** and can mix harmonic and melodic exercises.
 
 ## Build a chord one interval at a time
 
-Open **Настройки → Схемы** (Settings → Patterns). Fill two to four cells from left to right. Each interval starts on **the previous note**. Try reversing the order of the two thirds to switch from major to minor.
+Open **Settings → Patterns**. Fill two to four cells from left to right. Each interval starts on **the previous note**. Try reversing the order of the two thirds to switch from major to minor.
 
-| Chord | Cells in the Russian interface | Starting on C4 |
+| Chord | Pattern, left to right | Starting on C4 |
 | --- | --- | --- |
-| C major | `б.3` + `м.3` | C4 · E4 · G4 |
-| C minor | `м.3` + `б.3` | C4 · E♭4 · G4 |
-| F minor, second inversion | `ч.4` + `м.3` | C4 · F4 · A♭4 |
-| C dominant seventh | `б.3` + `м.3` + `м.3` | C4 · E4 · G4 · B♭4 |
-| Cmaj7 with doubled bass | `ч.8` + `б.3` + `м.3` + `б.3` | C4 · C5 · E5 · G5 · B5 |
-| Cmaj9 | `б.3` + `м.3` + `б.3` + `м.3` | C4 · E4 · G4 · B4 · D5 |
+| C major | `M3` + `m3` | C4 · E4 · G4 |
+| C minor | `m3` + `M3` | C4 · E♭4 · G4 |
+| F minor, second inversion | `P4` + `m3` | C4 · F4 · A♭4 |
+| C dominant seventh | `M3` + `m3` + `m3` | C4 · E4 · G4 · B♭4 |
+| Cmaj7 with doubled bass | `P8` + `M3` + `m3` + `M3` | C4 · C5 · E5 · G5 · B5 |
+| Cmaj9 | `M3` + `m3` + `M3` + `m3` | C4 · E4 · G4 · B4 · D5 |
 
-Choose **Добавить схему** (Add pattern) to practice several shapes. The app randomly picks a row and a starting key that keeps the whole chord in range. Your browser saves the settings.
+Choose **Add pattern** to practice several shapes. The app randomly picks a row and a starting key that keeps the whole chord in range. Your browser saves the settings.
 
-- **Гармонический** (Harmonic) shows a stack. For patterns, play one note at a time from bottom to top.
-- **Мелодический** (Melodic) shows notes from left to right. A descending pattern starts with the highest note.
+- **Harmonic** shows a stack. For patterns, play one note at a time from bottom to top.
+- **Melodic** shows notes from left to right. A descending pattern starts with the highest note.
 - When adjacent notes share a key, as in a diminished second, press it once.
 
-## Russian notation at a glance
+## Reading interval symbols
 
-The number tells you the interval size, so `б.3` means a major third and `ч.8` means a perfect octave.
+The letter gives the quality and the number gives the interval size. Pay attention to case. A minor third is `m3`, a major third is `M3`.
 
-| On screen | Meaning | Example |
+| Symbol | Quality | Example |
 | --- | --- | --- |
-| `м.` | Minor | `м.3` = m3 |
-| `б.` | Major | `б.3` = M3 |
-| `ч.` | Perfect | `ч.5` = P5 |
-| `ум.` | Diminished | `ум.5` = d5 |
-| `ув.` | Augmented | `ув.4` = A4 |
+| `m` | Minor | `m3` • minor third |
+| `M` | Major | `M3` • major third |
+| `P` | Perfect | `P5` • perfect fifth |
+| `d` | Diminished | `d5` • diminished fifth |
+| `A` | Augmented | `A4` • augmented fourth |
 
 <details>
-<summary><strong>More controls and reading the grand staff</strong></summary>
-
-| Control | English |
-| --- | --- |
-| Отображение | Display mode |
-| Направление | Melodic direction |
-| Восходящее / Нисходящее / Оба | Ascending / Descending / Both |
-| Диапазон клавиатуры | Keyboard range |
-| Сыграно 4 из 5 | 4 of 5 keys played |
-| Сбросить | Restore defaults |
+<summary><strong>Reading the grand staff</strong></summary>
 
 Middle-register notes can appear on either staff or split between them. Each staff has up to three ledger lines above and below. **Middle C (C4)** sits on the first ledger line below the treble staff or above the bass staff. Play notes marked **8va** on the treble staff an octave higher. Read the bass staff as written.
 
@@ -89,7 +80,7 @@ Middle-register notes can appear on either staff or split between them. Each sta
 <details>
 <summary><strong>Connect a MIDI keyboard</strong></summary>
 
-Connect your keyboard, open the [trainer](https://argear1.github.io/MusicIntervals/) in a Web MIDI browser such as desktop Chrome or Edge, and allow MIDI access. To reconnect, click **Подключить MIDI** (Connect MIDI) and retry.
+Connect your keyboard, open the [trainer](https://argear1.github.io/MusicIntervals/?lang=en) in a Web MIDI browser such as desktop Chrome or Edge, and allow MIDI access. To reconnect, click **Connect MIDI** and retry.
 
 You can mix MIDI, mouse and touch in one answer. MIDI input lights up the on-screen keys while the instrument provides the sound. On narrow screens, swipe the piano horizontally to reach other octaves.
 
@@ -114,4 +105,4 @@ The [Bravura](./Bravura-LICENSE.txt) and [Manrope](./Manrope-LICENSE.txt) fonts 
 
 [Suggest an exercise](https://github.com/Argear1/MusicIntervals/issues/new) or share a tricky passage. For notation bugs, please include a screenshot, your pattern and the keys you played.
 
-If MusicIntervals helped you practice, give it a **★ Star** to find it again in your starred repositories.
+Enjoying the exercises? **Star on GitHub** opens the [repository](https://github.com/Argear1/MusicIntervals) in a new tab. Click **Star** there to save the project.
