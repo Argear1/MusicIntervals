@@ -7,10 +7,8 @@
 
 <p align="center">
   <a href="https://argear1.github.io/MusicIntervals/"><strong>▶ Start practicing</strong></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
+  &nbsp;·&nbsp;
   <a href="./README.md">По-русски</a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://github.com/Argear1/MusicIntervals/issues">Give feedback</a>
 </p>
 
 The app is in Russian. This guide pairs the labels you’ll see on screen with their English meanings.

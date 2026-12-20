@@ -7,10 +7,8 @@
 
 <p align="center">
   <a href="https://argear1.github.io/MusicIntervals/"><strong>▶ Открыть тренажёр</strong></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
+  &nbsp;·&nbsp;
   <a href="./ENGLISH.md">English guide</a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://github.com/Argear1/MusicIntervals/issues">Предложить идею</a>
 </p>
 
 ## Какой ноты не хватает?
